@@ -1,0 +1,1366 @@
+<!-- الإصدار 13: اعتُمد الإصدار 12 كما هو (فوق الإصدار 12) -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فرسان الفجر - حماه حي كازو</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0f5a3c;--g2:#157a52;--gold:#c9a227;--bg:#f5f1e4;--card:#fffdf6;--tx:#1d2b24;--mut:#6b7a72;--line:#e5dfc8;--ok:#e3f4ea}
+@media (prefers-color-scheme:dark){:root{--bg:#10201a;--card:#17302600;--card:#173026;--tx:#eef3ee;--mut:#9fb3a8;--line:#254639;--ok:#1d4a37;--g:#1f8f61;--g2:#2aa874}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input{font-family:inherit;font-size:1rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="lock"><div class="lkbox">
+  <div class="lkloc">حماه - حي كازو</div>
+  <div class="lkico">🌙</div>
+  <h2>فرسان الفجر</h2>
+  <p>الدخول للمصرّح لهم فقط</p>
+  <div class="perr" id="lkErr"></div>
+  <button class="btn" id="lkOk" type="button">الدخول بحساب Google</button>
+</div></div>
+
+<style>
+header{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;text-align:center;padding:22px 16px 26px;border-radius:0 0 28px 28px;position:relative}
+header::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:var(--gold);border-radius:0 0 28px 28px}
+header .loc{font-size:.95rem;opacity:.9;font-weight:600}
+header h1{margin:2px 0 4px;font-size:2rem;font-weight:800;letter-spacing:.5px}
+header .date{display:inline-block;background:rgba(255,255,255,.16);padding:4px 16px;border-radius:99px;font-weight:600;font-size:.95rem}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+.bkBtn{position:absolute;z-index:5;top:10px;left:10px;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:1rem;line-height:1;cursor:pointer;display:grid;place-items:center;opacity:.8;transition:opacity .2s,transform .1s}
+.bkBtn.r{left:auto;right:10px}
+.bkBtn:hover{opacity:1}.bkBtn:active{transform:scale(.92)}
+</style>
+<header>
+  <button class="bkBtn" id="btnBackup" type="button" title="النسخ الاحتياطي" aria-label="النسخ الاحتياطي">💾</button>
+  <button class="bkBtn l2" id="btnLogout" type="button" title="تسجيل الخروج" aria-label="تسجيل الخروج">🚪</button>
+  <button class="bkBtn r" id="btnDayLog" type="button" title="سجل اليوم" aria-label="سجل اليوم">📜</button>
+  <div class="loc">حماه - حي كازو</div>
+  <h1>🌙 فرسان الفجر</h1>
+  <div class="date" id="dateLine"></div>
+</header>
+
+<main class="wrap">
+<style>
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.8rem;color:var(--g);font-weight:800;line-height:1.1}
+.stat.tap{cursor:pointer;border-color:var(--g2);border-width:2px}
+.stat.tap:active{transform:scale(.97)}
+.trow{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.trow .nm{flex:1}
+.trow .cn{padding:1px 8px;min-width:44px}.trow .cn b{font-size:1.05rem}
+.stat span{color:var(--mut);font-size:.9rem}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.bar .full{grid-column:1/-1}
+.btn{border:0;border-radius:12px;padding:11px 12px;font-weight:700;cursor:pointer;background:var(--g);color:#fff;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:var(--gold);color:#2b2200}
+.btn.line{background:transparent;color:var(--g);border:2px solid var(--g)}
+.btn.red{background:#b3261e}
+.btn:disabled{opacity:.5;cursor:default}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin-bottom:4px}
+.sopts{display:flex;gap:16px;margin:0 2px 10px;font-size:.78rem;color:var(--mut)}
+.sopts label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.sopts input{width:16px;height:16px;accent-color:var(--g);margin:0}
+</style>
+<section class="stats">
+  <div class="stat tap" id="cardToday" role="button" tabindex="0"><b id="stToday">0</b><span>حضروا اليوم ▾</span></div>
+  <div class="stat"><b id="stAll">0</b><span>إجمالي الفرسان</span></div>
+</section>
+<section class="bar">
+  <button class="btn full" id="btnAdd">➕ إضافة اسم جديد</button>
+  <button class="btn gold" id="btnImg">📷 حفظ صورة قائمة حضور اليوم</button>
+  <button class="btn gold" id="btnCopy">📋 نسخ قائمة حضور اليوم</button>
+  <button class="btn line full" id="btnEdit">✏️ تعديل الأسماء والأعداد</button>
+</section>
+<div class="flt">
+  <select class="sel" id="selMosque" aria-label="الجامع"><option value="">كل الجوامع</option><option value="kabir">الجامع الكبير</option><option value="qadim">الجامع القديم - جامع خديجة الكبرى</option></select>
+  <select class="sel" id="selGroup" aria-label="المجموعة" style="display:none"><option value="">كل المجموعات</option><option value="1">مجموعة 1</option><option value="2">مجموعة 2</option><option value="3">مجموعة 3</option><option value="q">🕌 طلاب حلقات القرآن</option></select>
+</div>
+<div class="fcl" id="fcl"></div>
+<input class="search" id="q" type="search" placeholder="🔍 ابحث بالاسم أو الرقم..." autocomplete="off" inputmode="text">
+<div class="sopts"><label><input type="checkbox" id="sNum" checked> الرقم</label><label><input type="checkbox" id="sName" checked> الاسم</label></div>
+
+<style>
+.status{text-align:center;color:var(--mut);padding:26px 8px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.row.here{background:var(--ok);border-color:var(--g2)}
+.rk{min-width:34px;height:30px;padding:0 5px;border-radius:15px;background:var(--line);color:var(--mut);display:grid;place-items:center;font-size:.8rem;font-weight:700;flex:none}
+.row.here .rk{background:var(--g);color:#fff}
+.nm{flex:1;min-width:0;font-weight:700;font-size:1.02rem;overflow-wrap:anywhere}
+.cw{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cw.w84{width:84px}
+.cw .ml{font-size:.66rem;color:var(--mut);text-align:center;line-height:1.3;font-weight:600}
+.cw .ml.none{color:#b3261e}
+.cn{flex:none;text-align:center;background:var(--g);color:#fff;border-radius:12px;padding:2px 10px;min-width:54px;line-height:1.2}
+.cn b{display:block;font-size:1.25rem;font-weight:800}.cn small{font-size:.68rem;opacity:.9}
+.acts{display:flex;flex-direction:column;gap:5px;flex:none}
+.acts .btn{padding:6px 10px;font-size:.85rem;border-radius:10px}
+@media (max-width:420px){.row{flex-wrap:wrap}.nm{flex-basis:calc(100% - 140px)}}
+</style>
+<section id="list"><div class="status" id="status">جارٍ التحميل...</div></section>
+</main>
+
+<style>
+footer{text-align:center;color:var(--mut);padding:22px 12px 34px;font-size:.92rem}
+footer b{color:var(--g);font-weight:800}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.ov.on{display:flex}
+.box{background:var(--card);color:var(--tx);border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:92vh;overflow:auto}
+.box h2{margin:0 0 12px;font-size:1.2rem;color:var(--g)}
+.box label{display:block;font-weight:600;margin:10px 0 4px;font-size:.92rem}
+.box input[type=text],.box input[type=number],.box textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
+.box textarea{height:230px;font-size:.85rem}
+.box .chk{display:flex;align-items:center;gap:8px;margin-top:12px}
+.box .chk input{width:20px;height:20px}
+.box .btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.box .btns .btn{flex:1}
+.box img{width:100%;border-radius:10px;border:1px solid var(--line)}
+.box .hint{color:var(--mut);font-size:.85rem;margin-top:8px;text-align:center}
+.num{display:flex;gap:6px}.num input{text-align:center}.num .btn{width:48px;flex:none;padding:8px}
+.toast.ok{background:#1b8a3c!important}
+.toast.err{background:#c62828!important}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#222;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.3);padding:10px 18px;border-radius:99px;font-weight:600;z-index:30;display:none;max-width:90vw;text-align:center}
+</style>
+<footer>تصميم: <b>فراس القدور</b> · الإصدار 13</footer>
+
+<div class="ov" id="ovForm"><div class="box">
+  <h2 id="fTitle"></h2>
+  <label for="fName">الاسم</label>
+  <input type="text" id="fName" autocomplete="off">
+  <label for="fMosque">الجامع (إلزامي)</label>
+  <select id="fMosque"><option value="">اختر الجامع...</option><option value="kabir">الجامع الكبير</option><option value="qadim">الجامع القديم - جامع خديجة الكبرى</option></select>
+  <input type="hidden" id="fCount" value="0">
+  <label class="chk" id="fTodayWrap"><input type="checkbox" id="fToday"> سجّل حضوره اليوم</label>
+  <label class="chk" id="fQuranWrap"><input type="checkbox" id="fQuran"> طالب حلقات القرآن 🕌</label>
+  <div class="btns">
+    <button class="btn" id="fSave">حفظ</button>
+    <button class="btn line" id="fCancel">إلغاء</button>
+    <button class="btn red" id="fDel" style="display:none">🗑 حذف</button>
+  </div>
+</div></div>
+
+<div class="ov" id="ovImg"><div class="box">
+  <h2>صورة قائمة حضور اليوم</h2>
+  <img id="imgPrev" alt="صورة قائمة حضور اليوم">
+  <div class="btns"><button class="btn" id="imgSave">⬇ حفظ الصورة</button><button class="btn line" id="imgClose">إغلاق</button></div>
+  <div class="hint">يمكنك أيضاً الضغط مطولاً على الصورة لحفظها</div>
+</div></div>
+
+<div class="ov" id="ovTxt"><div class="box">
+  <h2>انسخ النص يدوياً</h2>
+  <textarea id="txtArea" readonly></textarea>
+  <div class="btns"><button class="btn line" id="txtClose">إغلاق</button></div>
+</div></div>
+
+<style>
+.box.wide{max-width:600px;height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.ehead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ehead h2{flex-basis:100%}
+.eb{display:flex;gap:8px;width:100%}.eb .btn{flex:1;padding:9px 12px}
+.erow.dirty input,.erow.dirty textarea{border-color:var(--gold)!important;box-shadow:0 0 0 1px var(--gold)}
+.box .erow textarea.en[readonly]{background:transparent;border-color:transparent}
+.ehead h2{margin:0}
+.elist{flex:1;overflow:auto;margin-top:10px;padding-bottom:6px}
+.erow{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.box .erow textarea.en{flex:1 1 0;width:auto;min-width:0;height:auto;resize:none;overflow:hidden;text-align:right;font-weight:600;font-family:inherit;font-size:.95rem;line-height:1.45;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
+.box .erow .btn.pen{width:30px;height:30px;padding:0;font-size:.75rem;border-width:1px;border-radius:8px;flex:none;line-height:1}
+.box .erow input.ec{flex:none;width:56px;padding:8px 4px;text-align:center;font-weight:700}
+.box .erow input.ec[readonly]{background:transparent;border-color:transparent}
+.erow input{padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:.95rem}
+.erow .btn{padding:8px 10px;flex:none;font-size:.85rem}
+.perr{color:#b3261e;font-size:.88rem;min-height:1.3em;margin-top:6px}
+.box input[type=password]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);text-align:center;letter-spacing:2px}
+</style>
+
+<div class="ov" id="ovToday"><div class="box wide">
+  <div class="ehead"><h2>✅ حضروا اليوم (<span id="tCnt">0</span>)</h2><div class="eb"><button class="btn line" id="tClose">إغلاق</button></div></div>
+  <div class="elist" id="tlist"></div>
+</div></div>
+
+<div class="ov" id="ovPw"><div class="box">
+  <h2>🔒 كلمة السر</h2>
+  <label for="pw">أدخل كلمة السر للتعديل</label>
+  <input type="password" id="pw" autocomplete="off">
+  <div class="perr" id="pwErr"></div>
+  <div class="btns"><button class="btn" id="pwOk">دخول</button><button class="btn line" id="pwCancel">إلغاء</button></div>
+</div></div>
+
+<div class="ov" id="ovEdit"><div class="box wide">
+  <div class="ehead"><h2>✏️ تعديل الأسماء والأعداد (<span id="eCnt">0</span>)</h2><div class="eb"><button class="btn line" id="eLog">📜 السجل</button><button class="btn line" id="eClose">إغلاق</button></div></div>
+  <input type="text" id="eq" placeholder="🔍 ابحث بالاسم أو الرقم..." autocomplete="off" inputmode="text" style="margin-top:10px">
+  <div class="sopts" style="margin-top:4px"><label><input type="checkbox" id="eNum" checked> الرقم</label><label><input type="checkbox" id="eName" checked> الاسم</label></div>
+  <div class="hint" style="color:var(--mut);font-size:.82rem;margin-top:6px">لتعديل الاسم أو العدد أو الجامع أو الحلقة اضغط ✏️ بجانب الاسم، ثم «✔ حفظ» (يُحفظ فوراً) أو «✖ إلغاء»</div>
+  <button class="btn line dupbar" id="dupBar" type="button" style="display:none"></button>
+  <div class="elist" id="elist"></div>
+</div></div>
+
+<style>
+.lgc,.dgc{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:var(--bg)}
+.lgc.un{opacity:.6}.lgc.un .lgt{text-decoration:line-through}
+.lgt{font-weight:700;line-height:1.6;word-break:break-word}
+.lgm{color:var(--mut);font-size:.82rem;margin-top:2px}
+.lgb{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}.lgb .btn{flex:none;padding:7px 12px;font-size:.85rem}
+.dgr{display:flex;align-items:center;gap:8px;margin-top:6px}
+.dgr .dgn{flex:1;font-weight:600;line-height:1.4;word-break:break-word}
+.box .dgr input{width:auto;flex:none;padding:0;margin:0}
+.dgm{margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+.dgm label{display:flex;align-items:center;gap:6px}.box .dgm input{width:auto;flex:none;padding:0;margin:0}
+.dgp{color:var(--mut);font-size:.82rem;margin-top:6px;line-height:1.5}
+.dupbar{border-color:var(--gold)!important;margin-top:8px;font-weight:700;width:100%}
+.flt{display:flex;gap:8px;margin-bottom:6px}
+.sel{flex:1;min-width:0;padding:12px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-weight:700}
+.fcl{color:var(--mut);font-size:.85rem;margin:0 2px 8px;min-height:1.1em}
+.erow{flex-wrap:wrap}
+.eset{flex:1 0 100%;display:flex;gap:6px;margin:0 0 4px}
+.box .eset select{flex:1;min-width:0;padding:7px 8px;font-size:.85rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-family:inherit}
+.box .eset .btn.qb{flex:none;padding:6px 10px;font-size:.8rem;border-width:1px;border-radius:10px;opacity:.75}
+.box .eset .btn.qb.on{opacity:1;background:var(--g);color:#fff}
+.erow.dirty select{border-color:var(--gold)!important;box-shadow:0 0 0 1px var(--gold)}
+#fMosque{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+#fMosque.err{border-color:#b3261e;box-shadow:0 0 0 1px #b3261e}
+#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.lkbox{width:100%;max-width:340px;text-align:center}
+.lkloc{color:var(--mut);font-weight:700;margin-bottom:8px;transform:translateY(-16px)}
+.lkico{font-size:3rem;line-height:1}
+.bkBtn.l2{left:52px}
+.lkbox h2{color:var(--g);margin:8px 0 4px;font-size:1.5rem}
+.lkbox p{color:var(--mut);margin:0 0 14px}
+.lkbox input[type=password]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);text-align:center;font:inherit;letter-spacing:2px}
+.lkr{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 14px;font-size:.9rem;color:var(--mut)}
+.lkbox .btn{width:100%}
+.erow{display:block;position:relative;border:1px solid #111;border-radius:12px;padding:8px;margin-bottom:9px;background:var(--card)}
+@media (prefers-color-scheme:dark){.erow{border-color:#cfd9d2}}
+.erow .etop{display:flex;align-items:center;gap:6px}
+.erow .ebar{display:none;flex-direction:column;align-items:center;gap:6px;margin:0 0 8px}
+.erow .ehint{font-size:.78rem;color:var(--mut);text-align:center}
+.erow .ebtns{display:flex;justify-content:center;gap:10px}
+.erow .ebtns .btn{padding:7px 18px;font-size:.9rem}
+.erow .btn.ok{background:#1b8a3c;color:#fff}
+.box .erow .btn.pen.del{color:#c62828;border-color:#c62828}
+.erow .eset{margin:8px 0 0}
+.erow select:disabled,.erow .qb:disabled{opacity:.65}
+.erow.editing{box-shadow:0 0 0 3px var(--gold)}
+.erow .edel{display:none;background:#fdecea;color:#7a1410;border:1px solid #c62828;border-radius:10px;padding:8px;margin-top:8px;font-weight:700;font-size:.88rem;line-height:1.5}
+.erow .edel .ebtns{margin-top:6px}
+.erow .edel .btn.dz{background:#c62828;color:#fff}
+.erow .enum{flex:none;min-width:34px;height:28px;padding:0 5px;border-radius:14px;background:var(--line);color:var(--mut);display:grid;place-items:center;font-size:.8rem;font-weight:700}
+#ovEdit .ehead h2{font-size:1.05rem}
+#ovEdit .ehead{gap:6px}
+#ovEdit .eb .btn{padding:6px 10px;font-size:.85rem;border-radius:10px}
+#ovEdit #eq{padding:8px 10px;font-size:.88rem;margin-top:8px!important}
+#ovEdit .sopts{font-size:.7rem;margin-bottom:4px}
+#ovEdit .sopts input{width:13px;height:13px}
+#ovEdit .hint{font-size:.72rem!important;margin-top:4px!important;line-height:1.4}
+</style>
+
+<div class="ov" id="ovDay"><div class="box wide">
+  <div class="ehead"><h2>📜 سجل اليوم (<span id="dyCnt">0</span>)</h2><div class="eb"><button class="btn line" id="dyClose">إغلاق</button></div></div>
+  <div class="dgp">يسجّل ضغطات تسجيل الحضور وإلغائه وإضافة الأسماء الجديدة، ويُصفَّر تلقائياً عند منتصف الليل.</div>
+  <div class="perr" id="dyWarn"></div>
+  <div class="elist" id="dyList"></div>
+</div></div>
+
+<div class="ov" id="ovLog"><div class="box wide">
+  <div class="ehead"><h2>📜 سجل التعديلات</h2><div class="eb"><button class="btn line" id="lgClose">إغلاق</button></div></div>
+  <div class="perr" id="lgWarn"></div>
+  <div class="elist" id="lgList"></div>
+</div></div>
+
+<div class="ov" id="ovDup"><div class="box wide">
+  <div class="ehead"><h2>⚠ أسماء مكررة أو متشابهة (<span id="dgCnt">0</span>)</h2><div class="eb"><button class="btn line" id="dgClose">إغلاق</button></div></div>
+  <div class="dgp">☑ حدّد الأسماء التي تريد دمجها، و◉ اختر الاسم الأساسي الذي يبقى. إن كانا شخصين مختلفين اضغط «ليسا الشخص نفسه».</div>
+  <div class="elist" id="dgList"></div>
+</div></div>
+
+<div class="ov" id="ovBk"><div class="box">
+  <h2>💾 النسخ الاحتياطي</h2>
+  <div id="bkS1">
+    <label for="bkPw">أدخل كلمة السر</label>
+    <input type="password" id="bkPw" autocomplete="off">
+    <div class="perr" id="bkErr"></div>
+    <div class="btns"><button class="btn" id="bkOk">دخول</button><button class="btn line" id="bkClose1">إلغاء</button></div>
+  </div>
+  <div id="bkS2" style="display:none">
+    <div class="btns" style="flex-direction:column">
+      <button class="btn" id="bkDown">⬇ تحميل نسخة احتياطية</button>
+      <button class="btn gold" id="bkUp">⬆ رفع نسخة احتياطية</button>
+      <button class="btn line" id="bkClose2">إغلاق</button>
+    </div>
+    <input type="file" id="bkFile" accept=".json,application/json" style="display:none">
+    <div class="hint">التحميل يحفظ ملفاً فيه كل الأسماء وأعدادها. الرفع يسترجع البيانات من ملف سبق تحميله.</div>
+  </div>
+  <div id="bkS3" style="display:none">
+    <p id="bkMsg" style="line-height:1.7;margin:4px 0 0"></p>
+    <div class="perr">تنبيه: سيتم استبدال البيانات الحالية بالكامل ولا يمكن التراجع.</div>
+    <div class="btns"><button class="btn red" id="bkRestore">تأكيد الاسترجاع</button><button class="btn line" id="bkCancel">إلغاء</button></div>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== إعدادات Firebase: استبدل القيم بما يظهر في مشروعك (Project settings > Your apps > Web) ===== */
+var FIREBASE_CONFIG={
+  apiKey:"AIzaSyAKkEO4xxL1BgGaXTqlpH5yK6Yrf0coZE8",
+  authDomain:"github-b4a06.firebaseapp.com",
+  projectId:"github-b4a06",
+  storageBucket:"github-b4a06.firebasestorage.app",
+  messagingSenderId:"230802727814",
+  appId:"1:230802727814:web:654f85b002aa4b7c298207"
+};
+</script>
+<script>
+(function(){
+var DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var $=function(id){return document.getElementById(id)};
+var db=null,downloads=null,kids=[],busy={},editing=null,loadTimer=null,gotData=false;
+/* ---------- قفل الصفحة بكلمة سر رئيسية ---------- */
+var unlockResolve=null;
+function unlockNow(){$("lock").style.display="none";if(unlockResolve){var f=unlockResolve;unlockResolve=null;f()}}
+firebase.initializeApp(FIREBASE_CONFIG);
+var auth=firebase.auth();
+auth.onAuthStateChanged(async function(u){
+  if(!u)return;
+  $("lkErr").textContent="جارٍ التحقق...";
+  try{
+    await firebase.firestore().collection("children").limit(1).get();
+    $("lkErr").textContent="";unlockNow();
+  }catch(e){
+    $("lkErr").textContent=e.code==="permission-denied"?"هذا الحساب غير مصرّح له: "+u.email:"تعذّر الاتصال، أعد المحاولة";
+    if(e.code==="permission-denied")auth.signOut();
+  }
+});
+var logoutArm=false;
+$("btnLogout").onclick=function(){
+  if(!logoutArm){logoutArm=true;toast("اضغط 🚪 مرة أخرى لتسجيل الخروج");setTimeout(function(){logoutArm=false},3000);return}
+  auth.signOut().then(function(){location.reload()});
+};
+$("lkOk").onclick=function(){
+  if(auth.currentUser){location.reload();return}
+  var g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:"select_account"});
+  auth.signInWithPopup(g).catch(function(e){$("lkErr").textContent="تعذّر الدخول: "+e.code});
+};
+
+function pad(n){return n<10?"0"+n:""+n}
+/* التوقيت ثابت: UTC+3 طوال العام (بدون تغيير صيفي/شتوي)، ومصحَّح من ساعة الموقع على الإنترنت */
+var TZ_MS=3*3600000,clockOffset=0,lastSync=0,midTimer=null;
+function nowMs(){return Date.now()+clockOffset}
+function zone(){return new Date(nowMs()+TZ_MS)}
+function todayKey(){var d=zone();return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate())}
+function dateText(){var d=zone();return pad(d.getUTCDate())+"/"+pad(d.getUTCMonth()+1)+"/"+d.getUTCFullYear()}
+function dayName(){return DAYS[zone().getUTCDay()]}
+async function syncClock(){
+  try{
+    var t0=Date.now();
+    var r=await fetch(location.pathname+"?_t="+t0,{method:"HEAD",cache:"no-store"});
+    var t1=Date.now();
+    var h=r.headers.get("Date");if(!r.ok||!h)return;
+    var srv=new Date(h).getTime();if(!isFinite(srv))return;
+    var age=Number(r.headers.get("Age"))||0;
+    var off=(srv+age*1000+500)-(t0+t1)/2;
+    if(Math.abs(off)>30*86400000)return;
+    clockOffset=off;lastSync=Date.now();
+    render();nextMidnight();cleanDayLog();
+  }catch(e){}
+}
+function toastKind(t){
+  if(t==="لا يوجد تغيير")return"";
+  if(/تعذّر|غير |موجود|اكتب|اختر|يوجد|توجد|فارغ|لا توجد|لا يوجد|لم |انتظر|لكن|حدّث|أولاً/.test(t))return"err";
+  if(/^✓|^تم |^أُضيف/.test(t))return"ok";
+  return"";
+}
+function toast(t){var e=$("toast"),k=toastKind(t);e.className="toast"+(k?" "+k:"");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},(/مشابه|غير محفوظة/.test(t))?5000:2600)}
+function sorted(){return kids.slice().sort(function(a,b){return b.count-a.count||a.order-b.order})}
+/* ---------- v4: الجامع / المجموعة / علامة الحلقات ---------- */
+function locOf(k){if(k.mosque==="qadim")return"q";if(k.mosque==="kabir")return"k"+((k.grp>=1&&k.grp<=3)?k.grp:0);return""}
+function locFields(v){
+  if(v==="q")return{mosque:"qadim",grp:null};
+  if(v&&v.charAt(0)==="k"){var g=Number(v.slice(1));return{mosque:"kabir",grp:(g>=1&&g<=3)?g:null}}
+  return{mosque:null,grp:null};
+}
+function locLabel(v){return({"":"بلا جامع",k0:"الكبير (بدون مجموعة)",k1:"الكبير - مجموعة 1",k2:"الكبير - مجموعة 2",k3:"الكبير - مجموعة 3",q:"القديم - خديجة الكبرى"})[v]||v}
+function dn(k){return k.name+(k.quran?" 🕌":"")}
+function numOf(x){if(x.num>0)return x.num;var c=kids.filter(function(k){return k.id===x.id})[0];return c&&c.num>0?c.num:null}
+function docOf(x){return{name:x.name,count:x.count,order:x.order,num:numOf(x),lastDate:x.lastDate||null,mosque:x.mosque||null,grp:x.grp||null,quran:!!x.quran}}
+function passFilter(k){
+  var m=$("selMosque").value,g=$("selGroup").value;
+  if(m&&k.mosque!==m)return false;
+  if(m==="kabir"&&g){if(g==="q")return!!k.quran;return!k.quran&&String(k.grp)===g}
+  return true;
+}
+function smallestGroup(){
+  var c={1:0,2:0,3:0};kids.forEach(function(k){if(k.mosque==="kabir"&&!k.quran&&c[k.grp]!==undefined)c[k.grp]++});
+  return[1,2,3].sort(function(a,b){return c[a]-c[b]||a-b})[0];
+}
+function lsGet(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+/* ترتيب ثابت طوال اليوم: يُحسب العدد قبل حضور اليوم، فيبقى موضع الاسم كما هو بعد تسجيل حضوره، ويتغير عند منتصف الليل */
+function dayOrdered(){
+  var t=todayKey();
+  function key(k){return k.count-(k.lastDate===t?1:0)}
+  return kids.slice().sort(function(a,b){return key(b)-key(a)||a.order-b.order});
+}
+function maxNum(){var m=0;kids.forEach(function(k){if(k.num>m)m=k.num});return m}
+/* رقم تسلسلي جديد: من عدّاد مركزي (meta/counter) فلا يتكرر الرقم ولا يُعاد استخدام رقم محذوف، وإن لم تتوفر صلاحية العدّاد يُستعمل أكبر رقم + 1 */
+async function reserveNum(){
+  var mx=maxNum();if(!mx)return null;
+  try{
+    var ref=db.doc("meta/counter");
+    return await db.runTransaction(async function(tx){
+      var sn=await tx.get(ref),nx=Math.max(sn.exists?(Number(sn.data().next)||1):1,mx+1);
+      tx.set(ref,{next:nx+1});return nx;
+    });
+  }catch(e){return mx+1}
+}
+/* ترتيب القائمة الرئيسية: حسب الرقم التسلسلي، والأسماء بلا رقم (قبل الترقيم) في الآخر بالترتيب القديم */
+function numOrdered(){
+  var old=dayOrdered(),pos={};old.forEach(function(k,i){pos[k.id]=i});
+  return kids.slice().sort(function(a,b){
+    if(a.num>0&&b.num>0)return a.num-b.num;
+    if(a.num>0)return-1;if(b.num>0)return 1;
+    return pos[a.id]-pos[b.id];
+  });
+}
+/* ---------- البحث بالاسم و/أو الرقم ---------- */
+function latinDigits(x){return x.replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776})}
+function qMatch(k,q,un,ua){
+  if(un===undefined){un=$("sNum").checked;ua=$("sName").checked}
+  var n=latinDigits(q);
+  if(ua&&k.name.indexOf(q)>-1)return true;
+  return un&&/^\d+$/.test(n)&&k.num>0&&k.num===Number(n);
+}
+function qIsNum(){return $("sNum").checked&&/^\d+$/.test(latinDigits($("q").value.trim()))}
+function qMode(){
+  var un=$("sNum").checked,ua=$("sName").checked;
+  $("q").setAttribute("inputmode",(un&&!ua)?"numeric":"text");
+  $("q").placeholder=(un&&!ua)?"🔍 ابحث برقم الاسم...":(ua&&!un?"🔍 ابحث عن اسم...":"🔍 ابحث بالاسم أو الرقم...");
+}
+$("sNum").onchange=function(){if(!this.checked&&!$("sName").checked)$("sName").checked=true;qMode();render()};
+$("sName").onchange=function(){if(!this.checked&&!$("sNum").checked)$("sNum").checked=true;qMode();render()};
+function present(){var t=todayKey();return sorted().filter(function(k){return k.lastDate===t})}
+function setStatus(t){var s=$("status");if(s){s.textContent=t}}
+
+/* ---------- list ---------- */
+function render(){
+  syncEdit();renderToday();
+  var t=todayKey(),q=$("q").value.trim(),list=$("list"),all=numOrdered();
+  $("dateLine").textContent=dayName()+" "+dateText();
+  $("stAll").textContent=kids.length;
+  $("stToday").textContent=all.filter(function(k){return k.lastDate===t}).length;
+  var base=all.filter(passFilter),shown=q?base.filter(function(k){return qMatch(k,q)}):base;
+  $("fcl").textContent=$("selMosque").value?("يعرض "+shown.length+" من "+base.length+" اسم"):"";
+  list.textContent="";
+  if(!shown.length){
+    var s=document.createElement("div");s.className="status";s.id="status";
+    s.textContent=!gotData?"جارٍ التحميل...":(q?"لا توجد نتائج":($("selMosque").value?"لا توجد أسماء في هذا الاختيار":"لا توجد أسماء بعد، اضغط «إضافة اسم جديد»"));
+    list.appendChild(s);return;
+  }
+  var frag=document.createDocumentFragment();
+  shown.forEach(function(k,i){
+    var here=k.lastDate===t;
+    var r=document.createElement("div");r.className="row"+(here?" here":"");
+    var rk=document.createElement("div");rk.className="rk";rk.textContent=k.num>0?k.num:"–";
+    var nm=document.createElement("div");nm.className="nm";nm.textContent=dn(k);
+    var cn=document.createElement("div");cn.className="cn";
+    var b=document.createElement("b");b.textContent=k.count;var sm=document.createElement("small");sm.textContent="مرة";
+    cn.appendChild(b);cn.appendChild(sm);
+    var ac=document.createElement("div");ac.className="acts";
+    var bp=document.createElement("button");bp.className="btn"+(here?" line":"");bp.textContent=here?"✓ حضر اليوم (إلغاء)":"تسجيل حضور";
+    bp.disabled=!!busy[k.id];bp.onclick=function(){toggle(k)};
+    bp.onmousedown=function(e){if(document.activeElement===$("q"))e.preventDefault()};/* يُبقي المؤشر في مربع البحث فلا تُغلق لوحة المفاتيح */
+    ac.appendChild(bp);
+    var cw=document.createElement("div");cw.className="cw";cw.appendChild(cn);
+    if(!$("selMosque").value){
+      var ml=document.createElement("div");ml.className="ml"+(k.mosque?"":" none");
+      ml.textContent=k.mosque==="kabir"?"الجامع الكبير":(k.mosque==="qadim"?"الجامع القديم - جامع خديجة الكبرى":"بلا جامع");
+      cw.className="cw w84";cw.appendChild(ml);
+    }
+    r.appendChild(rk);r.appendChild(nm);r.appendChild(cw);r.appendChild(ac);
+    frag.appendChild(r);
+  });
+  list.appendChild(frag);
+}
+
+async function safeWrite(fn,okMsg){
+  try{await fn();if(okMsg)toast(okMsg);return true}
+  catch(e){toast("تعذّر الحفظ، قد لا تملك صلاحية التعديل");return false}
+}
+async function toggle(k){
+  if(!db||busy[k.id])return;
+  busy[k.id]=1;render();
+  var t=todayKey(),here=k.lastDate===t;
+  var nc=here?Math.max(0,k.count-1):k.count+1,upd=here?{count:nc,lastDate:null}:{count:nc,lastDate:t};
+  var qv0=$("q").value,clr=!here&&qv0.trim()!=="";
+  var okw=await safeWrite(function(){return writeWithLog(function(b){b.update(db.doc("children/"+k.id),upd)},[mkDay(here?"unattend":"attend",{kid:k.id,name:k.name,count:nc,q:k.quran?1:0})])});
+  delete busy[k.id];
+  if(okw&&clr&&$("q").value===qv0){$("q").value="";render();try{$("q").focus()}catch(e){}}else render();
+}
+
+/* ---------- add / edit ---------- */
+var fSimOk="";
+function openForm(k){
+  editing=k||null;fSimOk="";
+  $("fTitle").textContent=k?"تعديل بيانات الطالب":"إضافة اسم جديد";
+  $("fName").value=k?k.name:"";
+  $("fCount").value=k?k.count:0;
+  $("fTodayWrap").style.display=k?"none":"flex";
+  $("fToday").checked=false;
+  $("fQuran").checked=(!k&&$("selMosque").value==="kabir"&&$("selGroup").value==="q");$("fQuranWrap").style.display=k?"none":"flex";
+  $("fMosque").value=k?(k.mosque||""):$("selMosque").value;$("fMosque").classList.remove("err");$("fMosque").parentNode.querySelector("label[for=fMosque]").style.display=k?"none":"block";$("fMosque").style.display=k?"none":"block";
+  $("fDel").style.display=k?"block":"none";
+  $("fDel").textContent="🗑 حذف";$("fDel").dataset.sure="";
+  $("ovForm").classList.add("on");
+  setTimeout(function(){$("fName").focus()},50);
+}
+function closeForm(){$("ovForm").classList.remove("on");editing=null}
+function cnt(){var n=parseInt($("fCount").value,10);return isNaN(n)||n<0?0:n}
+$("fCancel").onclick=closeForm;
+$("fName").oninput=function(){fSimOk=""};
+$("fMosque").onchange=function(){this.classList.remove("err")};
+$("btnAdd").onclick=function(){if(!db){toast("الاتصال غير متاح");return}openForm(null)};
+$("fSave").onclick=async function(){
+  var name=$("fName").value.replace(/\s+/g," ").trim();
+  if(!name){toast("اكتب اسم الطالب");return}
+  if(!editing){
+    if(!$("fMosque").value){$("fMosque").classList.add("err");toast("اختر الجامع أولاً");$("fMosque").focus();return}
+    var tk=keyTight(name),lk=keyLoose(name),same=null,sim=null;
+    kids.forEach(function(x){
+      if(keyTight(x.name)===tk){if(!same)same=x}
+      else if(keyLoose(x.name)===lk){if(!sim)sim=x}
+    });
+    if(same){toast("هذا الاسم موجود بالفعل: "+same.name);return}
+    if(sim&&fSimOk!==tk){fSimOk=tk;toast("يوجد اسم مشابه: "+sim.name+" — اضغط حفظ مرة أخرى للمتابعة");return}
+  }
+  var btn=$("fSave");btn.disabled=true;var ok;
+  if(editing){
+    var k=editing,n=cnt();
+    var ch={};if(name!==k.name)ch.name=[k.name,name];if(n!==k.count)ch.count=[k.count,n];
+    if(!Object.keys(ch).length){ok=true;toast("لا يوجد تغيير")}
+    else ok=await safeWrite(function(){return writeWithLog(function(b){b.update(db.doc("children/"+k.id),{name:name,count:n})},[mkLog("edit",{kid:k.id,name:name,changes:ch})])},"تم حفظ التعديل");
+  }else{
+    var c=cnt(),ld=null,mx=0;
+    kids.forEach(function(x){if(x.order>mx)mx=x.order});
+    if($("fToday").checked){c++;ld=todayKey()}
+    var id="k"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    var qz=$("fQuran").checked,mo=$("fMosque").value,gp=null;
+    var nn=await reserveNum();
+    if(mo==="kabir"&&!qz)gp=smallestGroup();
+    var where=(mo==="kabir"?"الجامع الكبير":"الجامع القديم - جامع خديجة الكبرى")+(qz?" (🕌 طالب حلقة)":(mo==="kabir"?" - مجموعة "+gp:""));
+    ok=await safeWrite(function(){return writeWithLog(function(b){b.set(db.doc("children/"+id),{name:name,count:c,order:mx+1,num:nn,lastDate:ld,mosque:mo,grp:gp,quran:qz})},[mkDay("add",{kid:id,name:name,count:c,q:qz?1:0})])},(nn?"أُضيف برقم "+nn+" إلى ":"أُضيف إلى ")+where);
+  }
+  btn.disabled=false;if(ok)closeForm();
+};
+$("fDel").onclick=async function(){
+  var b=$("fDel");
+  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="اضغط مرة أخرى للتأكيد";return}
+  var k=editing;if(!k)return;
+  if(await safeWrite(function(){return writeWithLog(function(b){b.delete(db.doc("children/"+k.id))},[mkLog("delete",{kid:k.id,name:k.name,before:snap(k)})])},"تم الحذف"))closeForm();
+};
+
+/* ---------- edit all (password) ---------- */
+var editRows={},editOpen=false;
+$("btnEdit").onclick=function(){
+  if(!db){toast("الاتصال غير متاح");return}
+  openEdit();
+};
+function openEdit(){
+  editOpen=true;editRows={};editingRow=null;delRow=null;$("eq").value="";$("eNum").checked=true;$("eName").checked=true;eMode();$("elist").textContent="";
+  $("ovEdit").classList.add("on");syncEdit();loadDupIgnore();
+}
+function dirtyRows(){return Object.keys(editRows).map(function(id){return editRows[id]}).filter(function(r){return r.edited})}
+var closeWarn=false;
+$("eClose").onclick=function(){
+  if(dirtyRows().length&&!closeWarn){closeWarn=true;toast("توجد تعديلات غير محفوظة، اضغط إغلاق مرة أخرى للتجاهل");setTimeout(function(){closeWarn=false},4000);return}
+  closeWarn=false;if(editingRow)editingRow.cancel();if(delRow)delRow.delReset();editOpen=false;$("ovEdit").classList.remove("on");
+};
+var editingRow=null,delRow=null;
+function normName(x){return x.replace(/\s+/g," ").trim()}
+function otherBusy(r){
+  if(editingRow&&editingRow!==r){
+    if(editingRow.edited){toast("احفظ تعديل الصف المفتوح أو ألغِه أولاً");return true}
+    editingRow.cancel();
+  }
+  if(delRow&&delRow!==r)delRow.delReset();
+  return false;
+}
+function makeEditRow(k){
+  var r={k:k,edited:false,editing:false,q:!!k.quran,delStage:0},el=document.createElement("div");el.className="erow";
+  function mkb(txt,cls,title){var b=document.createElement("button");b.type="button";b.className=cls;b.textContent=txt;if(title)b.title=title;return b}
+  /* شريط الحفظ والإلغاء (أعلى الصف، في المنتصف) */
+  var bar=document.createElement("div");bar.className="ebar";
+  var hint=document.createElement("div");hint.className="ehint";hint.textContent="✏️ وضع التعديل: يمكنك تعديل الاسم وعدد مرات الحضور والجامع والحلقة";
+  var bt=document.createElement("div");bt.className="ebtns";
+  var sv=mkb("✔ حفظ","btn ok"),cx=mkb("✖ إلغاء","btn line");
+  bt.appendChild(sv);bt.appendChild(cx);bar.appendChild(hint);bar.appendChild(bt);
+  /* الاسم + العدد + القلم + الإزالة */
+  var top=document.createElement("div");top.className="etop";
+  var nm=document.createElement("textarea");nm.className="en";nm.rows=1;nm.readOnly=true;nm.spellcheck=false;
+  var ct=document.createElement("input");ct.type="number";ct.className="ec";ct.min="0";ct.inputMode="numeric";ct.readOnly=true;
+  var pb=mkb("✏️","btn line pen","تعديل الاسم والعدد والجامع والحلقة");
+  var db0=mkb("🗑","btn line pen del","إزالة الاسم وعدد حضوره");
+  var nb=document.createElement("div");nb.className="enum";nb.textContent=k.num>0?k.num:"–";
+  top.appendChild(nb);top.appendChild(nm);top.appendChild(ct);top.appendChild(pb);top.appendChild(db0);
+  /* الجامع + الحلقة */
+  var set=document.createElement("div");set.className="eset";
+  var sl=document.createElement("select");sl.disabled=true;
+  [["","بلا جامع"],["k0","الكبير (بدون مجموعة)"],["k1","الكبير - مجموعة 1"],["k2","الكبير - مجموعة 2"],["k3","الكبير - مجموعة 3"],["q","القديم - خديجة الكبرى"]].forEach(function(o){
+    var op=document.createElement("option");op.value=o[0];op.textContent=o[1];sl.appendChild(op)});
+  var qb=mkb("","btn line qb");qb.disabled=true;
+  function paintQ(){qb.textContent=r.q?"🕌 طالب حلقة قرآن":"🕌 ليس طالب حلقة";qb.classList.toggle("on",r.q)}
+  set.appendChild(sl);set.appendChild(qb);
+  /* لوحة تأكيد الحذف (تأكيدان) */
+  var dl=document.createElement("div");dl.className="edel";
+  var dtx=document.createElement("div"),dbt=document.createElement("div");dbt.className="ebtns";
+  var dgo=mkb("متابعة","btn dz"),dno=mkb("إلغاء","btn line");
+  dbt.appendChild(dgo);dbt.appendChild(dno);dl.appendChild(dtx);dl.appendChild(dbt);
+  el.appendChild(bar);el.appendChild(top);el.appendChild(set);el.appendChild(dl);
+
+  function mark(){
+    r.edited=(normName(nm.value)!==r.k.name)||(parseInt(ct.value,10)!==r.k.count)||(sl.value!==locOf(r.k))||(r.q!==!!r.k.quran);
+    el.classList.toggle("dirty",r.edited);
+  }
+  function load(){nm.value=r.k.name;ct.value=r.k.count;sl.value=locOf(r.k);r.q=!!r.k.quran;paintQ();mark();fit(nm)}
+  function setEdit(on){
+    r.editing=on;el.classList.toggle("editing",on);
+    nm.readOnly=!on;ct.readOnly=!on;sl.disabled=!on;qb.disabled=!on;
+    bar.style.display=on?"flex":"none";pb.style.display=on?"none":"";
+    if(on){editingRow=r;nm.focus();try{nm.setSelectionRange(nm.value.length,nm.value.length)}catch(e){}}
+    else if(editingRow===r)editingRow=null;
+    fit(nm);
+  }
+  r.cancel=function(){load();setEdit(false)};
+  r.delReset=function(){r.delStage=0;dl.style.display="none";if(delRow===r)delRow=null};
+  function delShow(){
+    dl.style.display="block";
+    if(r.delStage===1){
+      dtx.textContent="⚠️ هل تريد حذف «"+r.k.name+"» (عدد حضوره "+r.k.count+")؟";
+      dgo.textContent="متابعة";
+    }else{
+      dtx.textContent="🛑 تأكيد أخير: سيُحذف «"+r.k.name+"» وعدد حضوره ("+r.k.count+") نهائياً من قاعدة البيانات، ولن يُحسب في أي قائمة. (يمكن استرجاعه من 📜 السجل)";
+      dgo.textContent="نعم، احذف نهائياً";
+    }
+  }
+  pb.onclick=function(){if(otherBusy(r))return;r.delReset();setEdit(true)};
+  cx.onclick=function(){r.cancel()};
+  sv.onclick=function(){saveRow(r,sv)};
+  db0.onclick=function(){
+    if(r.editing&&r.edited){toast("احفظ التعديل أو ألغِه أولاً");return}
+    if(otherBusy(r))return;
+    if(r.editing)r.cancel();
+    r.delStage=1;delRow=r;delShow();
+  };
+  dno.onclick=function(){r.delReset()};
+  dgo.onclick=async function(){
+    if(r.delStage===1){r.delStage=2;delShow();return}
+    dgo.disabled=true;var kk=r.k;
+    var ok=await safeWrite(function(){return writeWithLog(function(b){b.delete(db.doc("children/"+kk.id))},[mkLog("delete",{kid:kk.id,name:kk.name,before:snap(kk)})])},"تم حذف «"+kk.name+"» نهائياً من القاعدة");
+    dgo.disabled=false;
+    if(ok){if(delRow===r)delRow=null}else r.delReset();
+  };
+  nm.oninput=function(){if(nm.value.indexOf("\n")>-1)nm.value=nm.value.replace(/\n/g," ");fit(nm);mark()};
+  ct.oninput=mark;sl.onchange=mark;qb.onclick=function(){if(!r.editing)return;r.q=!r.q;paintQ();mark()};
+  r.el=el;r.nm=nm;r.ct=ct;r.sl=sl;r.nb=nb;r.paintQ=paintQ;r.load=load;return r;
+}
+async function saveRow(r,btn){
+  var name=normName(r.nm.value),n=parseInt(r.ct.value,10),u={};
+  if(!name){toast("يوجد اسم فارغ، صحّحه أولاً");r.nm.focus();return}
+  if(isNaN(n)||n<0){toast("عدد الحضور غير صحيح");r.ct.focus();return}
+  if(name!==r.k.name){
+    var tk=keyTight(name);
+    if(kids.some(function(x){return x.id!==r.k.id&&keyTight(x.name)===tk})){toast("الاسم «"+name+"» موجود بالفعل، غيّره قبل الحفظ");r.nm.focus();return}
+    u.name=name;
+  }
+  if(n!==r.k.count)u.count=n;
+  var nl=r.sl.value;
+  if(nl!==locOf(r.k)){var lf=locFields(nl);u.mosque=lf.mosque;u.grp=lf.grp}
+  if(r.q!==!!r.k.quran)u.quran=r.q;
+  if(!Object.keys(u).length){toast("لا يوجد تغيير");r.cancel();return}
+  var ch={};
+  if(u.name!==undefined)ch.name=[r.k.name,u.name];
+  if(u.count!==undefined)ch.count=[r.k.count,u.count];
+  if(u.mosque!==undefined||u.grp!==undefined)ch.loc=[locOf(r.k),nl];
+  if(u.quran!==undefined)ch.quran=[!!r.k.quran,u.quran];
+  var id0=r.k.id,nm0=u.name!==undefined?u.name:r.k.name;
+  btn.disabled=true;
+  var ok=await safeWrite(function(){return writeWithLog(function(b){b.update(db.doc("children/"+id0),u)},[mkLog("edit",{kid:id0,name:nm0,changes:ch})])},"✓ تم حفظ التعديل"+(logOk===false?" (السجل غير مفعّل: حدّث قواعد Firestore)":""));
+  btn.disabled=false;
+  if(ok){
+    r.k=Object.assign({},r.k,u);
+    r.edited=false;r.el.classList.remove("dirty");
+    r.editing=false;r.el.classList.remove("editing");
+    if(editingRow===r)editingRow=null;
+    r.nm.readOnly=true;r.ct.readOnly=true;r.sl.disabled=true;
+    r.el.querySelector(".ebar").style.display="none";r.el.querySelector(".pen").style.display="";
+    r.el.querySelectorAll(".qb").forEach(function(b){b.disabled=true});
+    setTimeout(function(){numOrdered().forEach(function(k){var x=editRows[k.id];if(x&&!x.editing)$("elist").appendChild(x.el)})},500);
+  }
+}
+function fit(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"}
+function applyEditFilter(){
+  var q=$("eq").value.trim();
+  Object.keys(editRows).forEach(function(id){var r=editRows[id];var show=(!q||qMatch({name:r.nm.value,num:r.k.num},q,$("eNum").checked,$("eName").checked));r.el.style.display=show?"block":"none";if(show)fit(r.nm)});
+}
+$("eq").oninput=applyEditFilter;
+function eMode(){
+  var un=$("eNum").checked,ua=$("eName").checked;
+  $("eq").setAttribute("inputmode",(un&&!ua)?"numeric":"text");
+  $("eq").placeholder=(un&&!ua)?"🔍 ابحث برقم الاسم...":(ua&&!un?"🔍 ابحث عن اسم...":"🔍 ابحث بالاسم أو الرقم...");
+}
+$("eNum").onchange=function(){if(!this.checked&&!$("eName").checked)$("eName").checked=true;eMode();applyEditFilter()};
+$("eName").onchange=function(){if(!this.checked&&!$("eNum").checked)$("eNum").checked=true;eMode();applyEditFilter()};
+function syncEdit(){
+  if(!editOpen)return;
+  var list=$("elist"),ids={};
+  numOrdered().forEach(function(k){
+    ids[k.id]=1;var r=editRows[k.id];
+    if(!r){r=makeEditRow(k);editRows[k.id]=r;list.appendChild(r.el);r.nm.value=k.name;r.ct.value=k.count;r.sl.value=locOf(k);r.q=!!k.quran;r.paintQ()}
+    r.k=k;r.nb.textContent=k.num>0?k.num:"–";
+    if(!r.edited&&!r.editing&&document.activeElement!==r.nm&&document.activeElement!==r.ct&&document.activeElement!==r.sl){r.nm.value=k.name;r.ct.value=k.count;r.sl.value=locOf(k);r.q=!!k.quran;r.paintQ();fit(r.nm)}
+  });
+  Object.keys(editRows).forEach(function(id){if(!ids[id]){editRows[id].el.remove();delete editRows[id]}});
+  $("eCnt").textContent=kids.length;applyEditFilter();updDupBar();
+}
+
+/* ---------- today list ---------- */
+var todayOpen=false;
+function renderToday(){
+  if(!todayOpen)return;
+  var l=present(),box=$("tlist");
+  $("tCnt").textContent=l.length;box.textContent="";
+  if(!l.length){var e=document.createElement("div");e.className="status";e.textContent="لا يوجد حضور مسجّل اليوم بعد";box.appendChild(e);return}
+  var f=document.createDocumentFragment();
+  l.forEach(function(k,i){
+    var r=document.createElement("div");r.className="trow";
+    var rk=document.createElement("div");rk.className="rk";rk.textContent=i+1;
+    var nm=document.createElement("div");nm.className="nm";nm.textContent=dn(k);
+    var cn=document.createElement("div");cn.className="cn";var b=document.createElement("b");b.textContent=k.count;cn.appendChild(b);
+    r.appendChild(rk);r.appendChild(nm);r.appendChild(cn);f.appendChild(r);
+  });
+  box.appendChild(f);
+}
+function openToday(){todayOpen=true;$("ovToday").classList.add("on");renderToday()}
+$("cardToday").onclick=openToday;
+$("cardToday").onkeydown=function(e){if(e.key==="Enter"||e.key===" ")openToday()};
+$("tClose").onclick=function(){todayOpen=false;$("ovToday").classList.remove("on")};
+
+/* ---------- copy ---------- */
+function buildText(){
+  var L=[];
+  L.push("*حماه - حي كازو*");
+  L.push("*فرسان الفجر ليوم "+dayName()+"* "+dateText());
+  L.push("","");
+  L.push("جيلٌ يبني المجد بالصلاة والهمّة ","");
+  L.push("ما أجمل أن يبدأ اليوم بخطواتٍ واثقة نحو بيوت الله، حيث تُصنع الرجولة وتُغرس القيم! ضمن فعاليات «حملة فرسان الفجر»، نُحيّي أبطالنا الملتزمين الذين أثبتوا أن العزيمة لا تعرف صِغر السن، وأن حبّ الصلاة يعلو فوق كل شيء.");
+  L.push("نبارك لفرساننا الأبطال حضورهم المشرّف والتزامهم الرائع :","");
+  L.push("*فرسان الفجر الأبطال*","🔸🔸🔸💎🔸🔸🔸");
+  var pr=present(),lv=[],medal=["🥇🏆","🥈","🥉"];
+  pr.forEach(function(k){if(lv.indexOf(k.count)<0)lv.push(k.count)});
+  lv.sort(function(x,y){return y-x});
+  pr.forEach(function(k,i){var m=medal[lv.indexOf(k.count)];L.push("🔶"+(i+1)+"-"+dn(k)+" "+k.count+(m?" "+m:""))});
+  L.push("","🔸🔸🔸💎🔸🔸🔸","","💎💎💎💎💎💎💎💎","🔸🔸🔸💎🔸🔸🔸","                                💎");
+  L.push("بارك الله فيكم يا أبطال، وجعلكم قرّة عينٍ لأهلكم وذخراً لدينكم ووطنكم.");
+  L.push("سارعوا بالحضور، وكونوا جزءاً من هذا الركب المبارك.. سجّلوا أسماءكم في قائمة الفرسان، فالمسجد ينتظركم كل فجر.");
+  var tk=todayKey(),ab=sorted().filter(function(k){return k.lastDate!==tk});
+  if(ab.length){
+    L.push("","","*غائبو اليوم ("+ab.length+")*");
+    ab.forEach(function(k,i){L.push("🔻"+(i+1)+"-"+dn(k))});
+  }
+  return L.join("\n");
+}
+$("btnCopy").onclick=async function(){
+  if(!present().length){toast("لا يوجد حضور مسجّل اليوم بعد");return}
+  var t=buildText();
+  try{await navigator.clipboard.writeText(t);toast("تم نسخ قائمة حضور اليوم ✓")}
+  catch(e){$("txtArea").value=t;$("ovTxt").classList.add("on");setTimeout(function(){$("txtArea").focus();$("txtArea").select()},50)}
+};
+$("txtClose").onclick=function(){$("ovTxt").classList.remove("on")};
+
+/* ---------- image ---------- */
+var lastBlob=null;
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+async function drawImage(){
+  var list=present();
+  try{await document.fonts.load("700 30px Cairo");await document.fonts.load("800 60px Cairo")}catch(e){}
+  var W=1080,pad=36,headH=250,footH=90,cols=list.length>40?3:(list.length>16?2:1);
+  var gap=14,rowH=66,rows=Math.max(1,Math.ceil(list.length/cols));
+  var H=headH+rows*(rowH+gap)+footH+10;
+  var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  var c=cv.getContext("2d");c.direction="rtl";c.textBaseline="middle";
+  var F="Cairo,Tahoma,sans-serif";
+  c.fillStyle="#f5f1e4";c.fillRect(0,0,W,H);
+  var g=c.createLinearGradient(0,0,W,headH);g.addColorStop(0,"#0f5a3c");g.addColorStop(1,"#157a52");
+  c.fillStyle=g;c.fillRect(0,0,W,headH);
+  c.fillStyle="#c9a227";c.fillRect(0,headH-6,W,6);
+  c.textAlign="center";c.fillStyle="#fff";
+  c.font="600 30px "+F;c.fillText("حماه - حي كازو",W/2,48);
+  c.font="800 64px "+F;c.fillText("🌙 فرسان الفجر",W/2,118);
+  c.font="600 32px "+F;c.fillText(dayName()+" "+dateText(),W/2,182);
+  c.font="700 26px "+F;c.fillStyle="#ffe58a";c.fillText("عدد الحاضرين اليوم: "+list.length,W/2,222);
+  var cw=(W-pad*2-gap*(cols-1))/cols;
+  if(!list.length){c.fillStyle="#6b7a72";c.font="600 32px "+F;c.fillText("لا يوجد حضور مسجّل بعد",W/2,headH+70)}
+  list.forEach(function(k,i){
+    var col=i%cols,row=Math.floor(i/cols);
+    var x=W-pad-(col+1)*cw-col*gap,y=headH+24+row*(rowH+gap);
+    c.fillStyle="#fffdf6";rr(c,x,y,cw,rowH,16);c.fill();
+    c.strokeStyle="#c9bf94";c.lineWidth=2;c.stroke();
+    var cx=x+cw-36;
+    c.fillStyle="#0f5a3c";c.beginPath();c.arc(cx,y+rowH/2,20,0,7);c.fill();
+    c.fillStyle="#fff";c.textAlign="center";c.font="700 20px "+F;c.fillText(String(i+1),cx,y+rowH/2+1);
+    c.textAlign="right";c.fillStyle="#1d2b24";
+    var fs=cols===1?30:(cols===2?25:21);c.font="700 "+fs+"px "+F;
+    var nm=dn(k),maxW=cw-36*2-70;
+    while(c.measureText(nm).width>maxW&&fs>14){fs--;c.font="700 "+fs+"px "+F}
+    c.fillText(nm,cx-32,y+rowH/2+1);
+    c.fillStyle="#c9a227";rr(c,x+10,y+12,56,rowH-24,12);c.fill();
+    c.fillStyle="#2b2200";c.textAlign="center";c.font="800 24px "+F;c.fillText(String(k.count),x+38,y+rowH/2+1);
+  });
+  c.textAlign="center";c.fillStyle="#6b7a72";c.font="600 26px "+F;
+  c.fillText("تصميم: فراس القدور",W/2,H-44);
+  return cv;
+}
+$("btnImg").onclick=async function(){
+  var b=$("btnImg");b.disabled=true;
+  try{
+    var cv=await drawImage();
+    $("imgPrev").src=cv.toDataURL("image/png");
+    lastBlob=await new Promise(function(r){cv.toBlob(r,"image/png")});
+    $("imgSave").style.display=downloads?"block":"none";
+    $("ovImg").classList.add("on");
+  }catch(e){toast("تعذّر إنشاء الصورة")}
+  b.disabled=false;
+};
+$("imgSave").onclick=async function(){
+  if(!downloads||!lastBlob)return;
+  try{await downloads.save({filename:"فرسان-الفجر-"+todayKey()+".png",data:lastBlob})}
+  catch(e){if(!e||e.code!=="declined")toast("تعذّر الحفظ، اضغط مطولاً على الصورة")}
+};
+$("imgClose").onclick=function(){$("ovImg").classList.remove("on")};
+
+/* ---------- v3: المحرر + سجل التعديلات + الأسماء المكررة ---------- */
+var logOk=null,logUnsub=null,logOpen=false,dupIgnore={},dupOpen=false,dupSel={},dupCache=[],undoSure=null;
+function snap(k){return{id:k.id,name:k.name,count:k.count,order:k.order,num:k.num||null,lastDate:k.lastDate||null,mosque:k.mosque||null,grp:k.grp||null,quran:!!k.quran}}
+function fmtTime(ms){
+  var d=new Date(ms+TZ_MS),h=d.getUTCHours(),ap=h>=12?"م":"ص";
+  h=h%12;if(h===0)h=12;
+  return pad(d.getUTCDate())+"/"+pad(d.getUTCMonth()+1)+"/"+d.getUTCFullYear()+" "+h+":"+pad(d.getUTCMinutes())+" "+ap;
+}
+function isPerm(e){return /permission/i.test(String(e&&(e.code||e.message)))}
+function newLogRef(c){return db.collection(c||"editlog").doc("l"+nowMs().toString(36)+Math.random().toString(36).slice(2,6))}
+function mkLog(type,o){o.type=type;o.t=nowMs();o.undone=false;return o}
+function mkDay(type,o){o._col="daylog";o.type=type;o.t=nowMs();o.day=todayKey();return o}
+async function writeWithLog(apply,logs){
+  var b=db.batch();apply(b);
+  if(logOk!==false)logs.forEach(function(d){var x=Object.assign({},d),c=x._col||"editlog";delete x._col;b.set(newLogRef(c),x)});
+  try{await b.commit();if(logOk!==false&&logs.length)logOk=true}
+  catch(e){
+    if(logOk!==false&&isPerm(e)){
+      logOk=false;var b2=db.batch();apply(b2);await b2.commit();
+      toast("تم الحفظ، لكن السجل غير مفعّل: حدّث قواعد Firestore");
+    }else throw e;
+  }
+}
+async function applyList(list){
+  var keep={},ops=[];
+  list.forEach(function(x){keep[x.id]=1;ops.push({s:x})});
+  kids.forEach(function(k){if(!keep[k.id])ops.push({d:k.id})});
+  for(var i=0;i<ops.length;i+=400){
+    var batch=db.batch();
+    ops.slice(i,i+400).forEach(function(o){
+      if(o.s)batch.set(db.doc("children/"+o.s.id),docOf(o.s));
+      else batch.delete(db.doc("children/"+o.d));
+    });
+    await batch.commit();
+  }
+}
+
+/* سجل اليوم (الرئيسية): حضور / إلغاء / إضافة، ويُصفَّر يومياً */
+var dayOpen=false,dayUnsub=null,lastClean="";
+function fmtClock(ms){var d=new Date(ms+TZ_MS),h=d.getUTCHours(),ap=h>=12?"م":"ص";h=h%12;if(h===0)h=12;return h+":"+pad(d.getUTCMinutes())+" "+ap}
+function dayTitle(d){
+  if(d.type==="attend")return"✅ تسجيل حضور: "+d.name+(d.q?" 🕌":"")+(d.count!==undefined?" ("+d.count+")":"");
+  if(d.type==="unattend")return"↩ إلغاء حضور: "+d.name+(d.q?" 🕌":"")+(d.count!==undefined?" ("+d.count+")":"");
+  if(d.type==="add")return"➕ إضافة اسم جديد: "+d.name+(d.q?" 🕌":"");
+  return d.name||"";
+}
+function renderDay(arr){
+  var L=$("dyList");L.textContent="";$("dyCnt").textContent=arr.length;
+  if(!arr.length){var e=document.createElement("div");e.className="status";e.textContent="لا توجد حركات مسجّلة اليوم";L.appendChild(e);return}
+  arr.forEach(function(d){
+    var c=document.createElement("div");c.className="lgc";
+    var t=document.createElement("div");t.className="lgt";t.textContent=dayTitle(d);c.appendChild(t);
+    var m=document.createElement("div");m.className="lgm";m.textContent=fmtClock(d.t);c.appendChild(m);
+    L.appendChild(c);
+  });
+}
+function openDay(){
+  if(!db){toast("الاتصال بقاعدة البيانات غير متاح");return}
+  dayOpen=true;$("ovDay").classList.add("on");$("dyList").textContent="جارٍ التحميل...";
+  $("dyWarn").textContent=logOk===false?"السجل غير مفعّل: أضف قواعد daylog في Firestore.":"";
+  if(dayUnsub){dayUnsub();dayUnsub=null}
+  dayUnsub=db.collection("daylog").where("day","==",todayKey()).onSnapshot(function(sn){
+    var arr=[];sn.docs.forEach(function(d){arr.push(d.data())});
+    arr.sort(function(a,b){return b.t-a.t});
+    $("dyWarn").textContent=logOk===false?"السجل غير مفعّل: أضف قواعد daylog في Firestore.":"";
+    renderDay(arr);
+  },function(){$("dyList").textContent="";$("dyWarn").textContent="تعذّر قراءة السجل: تأكد من إضافة قواعد daylog في Firestore."});
+}
+$("btnDayLog").onclick=openDay;
+$("dyClose").onclick=function(){dayOpen=false;$("ovDay").classList.remove("on");if(dayUnsub){dayUnsub();dayUnsub=null}};
+async function cleanDayLog(){
+  /* تصفير السجل: حذف حركات الأيام السابقة، ولا يعمل إلا بعد مزامنة ساعة الموقع حتى لا تحذف ساعة جهاز خاطئة سجل اليوم */
+  if(!db||!lastSync||logOk===false||lastClean===todayKey())return;
+  var key=todayKey();lastClean=key;
+  try{
+    var sn=await db.collection("daylog").where("day","<",key).get();
+    var docs=sn.docs;
+    for(var i=0;i<docs.length;i+=400){
+      var b=db.batch();
+      docs.slice(i,i+400).forEach(function(d){b.delete(db.doc("daylog/"+d.id))});
+      await b.commit();
+    }
+  }catch(e){lastClean=""}
+}
+
+/* كشف الأسماء المكررة */
+function normAr(s){
+  return String(s).replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي")
+    .replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/\s+/g," ").trim();
+}
+function keyTight(s){return normAr(s).replace(/ /g,"")}
+function keyLoose(s){
+  return normAr(s).split(" ").map(function(w){return(w.length>3&&w.indexOf("ال")===0&&w!=="الله")?w.slice(2):w}).join("");
+}
+function dupGroups(){
+  var par={};
+  function f(x){while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x}
+  function u(a,b){a=f(a);b=f(b);if(a!==b)par[a]=b}
+  kids.forEach(function(k){par[k.id]=k.id});
+  var mt={},ml={};
+  kids.forEach(function(k){
+    var t=keyTight(k.name),l=keyLoose(k.name);
+    if(t){if(mt[t])u(k.id,mt[t]);else mt[t]=k.id}
+    if(l){if(ml[l])u(k.id,ml[l]);else ml[l]=k.id}
+  });
+  var g={};
+  kids.forEach(function(k){var r=f(k.id);(g[r]=g[r]||[]).push(k)});
+  var out=[];
+  Object.keys(g).forEach(function(r){
+    var m=g[r];if(m.length<2)return;
+    m.sort(function(a,b){return b.count-a.count||a.order-b.order});
+    var sig=m.map(function(x){return x.id}).sort().join("_").slice(0,190);
+    if(dupIgnore[sig])return;
+    var t0=keyTight(m[0].name);
+    out.push({m:m,sig:sig,exact:m.every(function(x){return keyTight(x.name)===t0})});
+  });
+  out.sort(function(a,b){return(b.exact-a.exact)||(b.m[0].count-a.m[0].count)});
+  return out;
+}
+function updDupBar(){
+  dupCache=dupGroups();var b=$("dupBar");
+  if(dupCache.length){b.style.display="block";b.textContent="⚠ يوجد "+dupCache.length+(dupCache.length===1?" حالة":" حالات")+" أسماء مكررة أو متشابهة، اضغط للمراجعة"}
+  else b.style.display="none";
+  if(dupOpen)renderDup();
+}
+async function loadDupIgnore(){
+  try{var sn=await db.collection("dupignore").get();sn.forEach(function(d){dupIgnore[d.id]=1})}catch(e){}
+  syncEdit();
+}
+function renderDup(){
+  var L=$("dgList");L.textContent="";$("dgCnt").textContent=dupCache.length;
+  if(!dupCache.length){var e=document.createElement("div");e.className="status";e.textContent="لا توجد أسماء مكررة ✓";L.appendChild(e);return}
+  dupCache.forEach(function(g){
+    var st=dupSel[g.sig];
+    if(!st||!g.m.some(function(x){return x.id===st.keep})){
+      st=dupSel[g.sig]={keep:g.m[0].id,on:{},mode:"max",sure:false};
+    }
+    g.m.forEach(function(x){if(st.on[x.id]===undefined)st.on[x.id]=true});
+    var sel=g.m.filter(function(x){return st.on[x.id]});
+    var keepK=sel.filter(function(x){return x.id===st.keep})[0]||sel[0];
+    if(keepK)st.keep=keepK.id;
+    var mx=sel.length?Math.max.apply(null,sel.map(function(x){return x.count})):0;
+    var sm=sel.reduce(function(a,x){return a+x.count},0);
+    var c=document.createElement("div");c.className="dgc";
+    var h=document.createElement("div");h.className="lgt";
+    h.textContent=g.exact?"🔁 أسماء متطابقة":"🔎 أسماء متشابهة (قد تكون الشخص نفسه)";
+    c.appendChild(h);
+    g.m.forEach(function(x){
+      var row=document.createElement("div");row.className="dgr";
+      var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!st.on[x.id];
+      cb.onchange=function(){
+        st.on[x.id]=cb.checked;st.sure=false;
+        if(!cb.checked&&st.keep===x.id){var o=g.m.filter(function(y){return st.on[y.id]})[0];if(o)st.keep=o.id}
+        renderDup();
+      };
+      var rd=document.createElement("input");rd.type="radio";rd.name="keep"+g.sig;rd.checked=(st.keep===x.id);rd.disabled=!st.on[x.id];
+      rd.onchange=function(){st.keep=x.id;st.sure=false;renderDup()};
+      var lb=document.createElement("div");lb.className="dgn";lb.textContent=dn(x)+(x.lastDate===todayKey()?" ✓":"");
+      var ct=document.createElement("b");ct.textContent=x.count;
+      row.appendChild(cb);row.appendChild(rd);row.appendChild(lb);row.appendChild(ct);c.appendChild(row);
+    });
+    var md=document.createElement("div");md.className="dgm";
+    [["max","الاحتفاظ بالأعلى ("+mx+")"],["sum","جمع الأعداد ("+sm+")"]].forEach(function(o){
+      var l=document.createElement("label"),r=document.createElement("input");
+      r.type="radio";r.name="md"+g.sig;r.checked=(st.mode===o[0]);
+      r.onchange=function(){st.mode=o[0];st.sure=false;renderDup()};
+      l.appendChild(r);l.appendChild(document.createTextNode(o[1]));md.appendChild(l);
+    });
+    c.appendChild(md);
+    if(keepK&&sel.length>1){
+      var pv=document.createElement("div");pv.className="dgp";
+      pv.textContent="سيبقى: «"+keepK.name+"» بعدد "+(st.mode==="sum"?sm:mx)+"، وسيُحذف "+(sel.length-1)+(sel.length-1===1?" اسم":" أسماء");
+      c.appendChild(pv);
+    }
+    var bs=document.createElement("div");bs.className="lgb";
+    var bm=document.createElement("button");bm.type="button";bm.className="btn";
+    bm.textContent=st.sure?"اضغط مرة أخرى للتأكيد":"🔗 دمج المحدد";bm.disabled=sel.length<2;
+    bm.onclick=function(){if(!st.sure){st.sure=true;renderDup();return}doMerge(g,st)};
+    var bi=document.createElement("button");bi.type="button";bi.className="btn line";bi.textContent="ليسا الشخص نفسه";
+    bi.onclick=function(){ignoreGroup(g)};
+    bs.appendChild(bm);bs.appendChild(bi);c.appendChild(bs);
+    L.appendChild(c);
+  });
+}
+async function doMerge(g,st){
+  if(!db)return;
+  var sel=g.m.filter(function(x){return st.on[x.id]}),keep=sel.filter(function(x){return x.id===st.keep})[0];
+  if(sel.length<2||!keep)return;
+  var cnt=st.mode==="sum"?sel.reduce(function(a,x){return a+x.count},0):Math.max.apply(null,sel.map(function(x){return x.count}));
+  var ld=null;sel.forEach(function(x){if(x.lastDate&&(!ld||x.lastDate>ld))ld=x.lastDate});
+  var before=sel.map(snap);
+  try{
+    await writeWithLog(function(b){
+      var mq=keep.mosque,gq=keep.grp;
+      if(!mq){var oth=sel.filter(function(x){return x.mosque})[0];if(oth){mq=oth.mosque;gq=oth.grp}}
+      b.update(db.doc("children/"+keep.id),{count:cnt,lastDate:ld,mosque:mq||null,grp:gq||null,quran:sel.some(function(x){return x.quran})});
+      sel.forEach(function(x){if(x.id!==keep.id)b.delete(db.doc("children/"+x.id))});
+    },[mkLog("merge",{kid:keep.id,name:keep.name,before:before,result:{name:keep.name,count:cnt,lastDate:ld},mode:st.mode})]);
+    delete dupSel[g.sig];toast("✓ تم الدمج");
+  }catch(e){st.sure=false;renderDup();toast("تعذّر الدمج، تحقق من الاتصال")}
+}
+async function ignoreGroup(g){
+  dupIgnore[g.sig]=1;updDupBar();
+  try{await db.doc("dupignore/"+g.sig).set({t:nowMs()});toast("تم التجاهل")}
+  catch(e){toast("تم التجاهل مؤقتاً فقط، حدّث قواعد Firestore ليُحفظ")}
+}
+$("dupBar").onclick=function(){dupOpen=true;$("ovDup").classList.add("on");renderDup()};
+$("dgClose").onclick=function(){dupOpen=false;$("ovDup").classList.remove("on")};
+
+/* سجل التعديلات */
+function openLog(){
+  if(!db)return;
+  logOpen=true;undoSure=null;$("ovLog").classList.add("on");$("lgList").textContent="جارٍ التحميل...";
+  $("lgWarn").textContent=logOk===false?"السجل غير مفعّل: أضف قواعد editlog في Firestore.":"";
+  if(logUnsub){logUnsub();logUnsub=null}
+  logUnsub=db.collection("editlog").orderBy("t","desc").limit(200).onSnapshot(function(sn){
+    var arr=[];sn.docs.forEach(function(d){var x=d.data();x._id=d.id;arr.push(x)});
+    $("lgWarn").textContent=logOk===false?"السجل غير مفعّل: أضف قواعد editlog في Firestore.":"";renderLog(arr);
+  },function(){$("lgList").textContent="";$("lgWarn").textContent="تعذّر قراءة السجل: تأكد من إضافة قواعد editlog في Firestore."});
+}
+$("eLog").onclick=openLog;
+$("lgClose").onclick=function(){logOpen=false;undoSure=null;$("ovLog").classList.remove("on");if(logUnsub){logUnsub();logUnsub=null}};
+var lgData=[];
+function logTitle(d){
+  if(d.type==="edit"){
+    var p=[];
+    if(d.changes&&d.changes.count)p.push("العدد: "+d.changes.count[0]+" ← "+d.changes.count[1]);
+    if(d.changes&&d.changes.name)p.push("الاسم: "+d.changes.name[0]+" ← "+d.changes.name[1]);
+    if(d.changes&&d.changes.loc)p.push("الجامع/المجموعة: "+locLabel(d.changes.loc[0])+" ← "+locLabel(d.changes.loc[1]));
+    if(d.changes&&d.changes.quran)p.push("حلقة القرآن: "+(d.changes.quran[0]?"نعم":"لا")+" ← "+(d.changes.quran[1]?"نعم":"لا"));
+    return"✏️ "+(d.name||"")+" — "+p.join("، ");
+  }
+  if(d.type==="add")return"➕ إضافة: "+d.name+" ("+d.count+")";
+  if(d.type==="delete")return"🗑 حذف: "+d.before.name+" ("+d.before.count+")";
+  if(d.type==="merge")return"🔗 دمج: "+d.before.map(function(x){return x.name}).join(" + ")+" ← "+d.result.name+" ("+d.result.count+")";
+  if(d.type==="restore")return"♻️ استرجاع نسخة احتياطية ("+d.before.length+" ← "+d.after+" اسم)";
+  return"تعديل";
+}
+function undoConflict(d){
+  var cur={};kids.forEach(function(k){cur[k.id]=k});
+  if(d.type==="edit"){
+    var k=cur[d.kid];if(!k)return{err:"هذا الاسم لم يعد موجوداً"};
+    if(d.changes.count&&k.count!==d.changes.count[1])return{warn:"العدد الحالي "+k.count+" تغيّر بعد هذا التعديل وسيعود إلى "+d.changes.count[0]};
+    if(d.changes.name&&k.name!==d.changes.name[1])return{warn:"الاسم الحالي تغيّر بعد هذا التعديل وسيعود إلى «"+d.changes.name[0]+"»"};
+    if(d.changes.loc&&locOf(k)!==d.changes.loc[1])return{warn:"الجامع/المجموعة تغيّرا بعد هذا التعديل وسيعودان إلى «"+locLabel(d.changes.loc[0])+"»"};
+    if(d.changes.quran&&!!k.quran!==d.changes.quran[1])return{warn:"علامة الحلقة تغيّرت بعد هذا التعديل وستعود لما قبله"};
+    return{};
+  }
+  if(d.type==="add"){
+    var a=cur[d.kid];if(!a)return{err:"هذا الاسم لم يعد موجوداً"};
+    if(a.count!==d.count)return{warn:"عدد «"+a.name+"» صار "+a.count+" وسيُحذف الاسم بالكامل"};
+    return{warn:"سيُحذف الاسم المضاف"};
+  }
+  if(d.type==="delete")return cur[d.before.id]?{warn:"يوجد اسم بالمعرّف نفسه وسيُستبدل"}:{warn:"سيُعاد الاسم المحذوف"};
+  if(d.type==="merge"){
+    var m=cur[d.kid];
+    if(m&&m.count!==d.result.count)return{warn:"عدد «"+m.name+"» تغيّر بعد الدمج وسيعود لما قبل الدمج"};
+    return{warn:"سيُعاد الاسمان إلى ما قبل الدمج"};
+  }
+  if(d.type==="restore")return{warn:"سيُستبدل الوضع الحالي بما كان قبل الاسترجاع"};
+  return{};
+}
+async function undoEntry(d){
+  var ref=db.doc("editlog/"+d._id),mark={undone:true,undoneAt:nowMs()};
+  try{
+    if(d.type==="restore"){await applyList(d.before);await ref.update(mark)}
+    else{
+      var b=db.batch();
+      if(d.type==="edit"){
+        var u={};if(d.changes.count)u.count=d.changes.count[0];if(d.changes.name)u.name=d.changes.name[0];
+        if(d.changes.loc){var lf0=locFields(d.changes.loc[0]);u.mosque=lf0.mosque;u.grp=lf0.grp}
+        if(d.changes.quran)u.quran=!!d.changes.quran[0];
+        b.update(db.doc("children/"+d.kid),u);
+      }else if(d.type==="add"){b.delete(db.doc("children/"+d.kid))}
+      else if(d.type==="delete"){var x=d.before;b.set(db.doc("children/"+x.id),docOf(x))}
+      else if(d.type==="merge"){d.before.forEach(function(x){b.set(db.doc("children/"+x.id),docOf(x))})}
+      b.update(ref,mark);await b.commit();
+    }
+    toast("✓ تم التراجع");
+  }catch(e){toast("تعذّر التراجع، تحقق من الاتصال")}
+}
+function renderLog(arr){
+  arr=arr.filter(function(d){return d.type==="edit"||d.type==="merge"||d.type==="delete"});lgData=arr;var L=$("lgList");L.textContent="";
+  if(!arr.length){var e=document.createElement("div");e.className="status";e.textContent="لا توجد تعديلات مسجّلة بعد";L.appendChild(e);return}
+  arr.forEach(function(d){
+    var c=document.createElement("div");c.className="lgc"+(d.undone?" un":"");
+    var t=document.createElement("div");t.className="lgt";t.textContent=logTitle(d);c.appendChild(t);
+    var m=document.createElement("div");m.className="lgm";
+    m.textContent=fmtTime(d.t)+(d.undone?(" · تم التراجع في "+fmtTime(d.undoneAt||d.t)):"");
+    c.appendChild(m);
+    if(!d.undone){
+      var bs=document.createElement("div");bs.className="lgb";
+      var bu=document.createElement("button");bu.type="button";bu.className="btn line";
+      bu.textContent=undoSure===d._id?"اضغط مرة أخرى للتأكيد":"↩ تراجع";
+      bu.onclick=function(){
+        var cf=undoConflict(d);
+        if(cf.err){toast(cf.err);return}
+        if(undoSure!==d._id){undoSure=d._id;if(cf.warn)toast(cf.warn);renderLog(lgData);return}
+        undoSure=null;undoEntry(d);
+      };
+      bs.appendChild(bu);c.appendChild(bs);
+    }
+    L.appendChild(c);
+  });
+}
+
+/* ---------- backup ---------- */
+var bkData=null;
+function bkShow(id){["bkS1","bkS2","bkS3"].forEach(function(x){$(x).style.display=x===id?"block":"none"})}
+function bkClose(){$("ovBk").classList.remove("on");bkData=null;$("bkFile").value=""}
+$("btnBackup").onclick=function(){
+  if(!db){toast("الاتصال غير متاح");return}
+  bkShow("bkS2");$("ovBk").classList.add("on");
+};
+$("bkClose1").onclick=bkClose;$("bkClose2").onclick=bkClose;
+$("bkCancel").onclick=function(){bkData=null;$("bkFile").value="";bkShow("bkS2")};
+$("bkDown").onclick=async function(){
+  if(!gotData){toast("لم تُحمَّل البيانات بعد");return}
+  var list=kids.slice().sort(function(a,b){return a.order-b.order}).map(function(k){
+    return{id:k.id,name:k.name,count:k.count,order:k.order,num:k.num||null,lastDate:k.lastDate||null,mosque:k.mosque||null,grp:k.grp||null,quran:!!k.quran}});
+  var out={app:"fursan-alfajr",version:3,exportedAt:new Date(nowMs()).toISOString(),children:list};
+  try{
+    await downloads.save({filename:"fursan-backup-"+todayKey()+".json",data:new Blob([JSON.stringify(out,null,1)],{type:"application/json"})});
+    toast("✓ تم تحميل النسخة ("+list.length+" اسم)");
+  }catch(e){toast("تعذّر تحميل النسخة")}
+};
+function withCls(x){
+  if(x.cls===false){var c=kids.filter(function(k){return k.id===x.id})[0];if(c)return{id:x.id,name:x.name,count:x.count,order:x.order,num:x.num,lastDate:x.lastDate,mosque:c.mosque,grp:c.grp,quran:c.quran}}
+  return x;
+}
+$("bkUp").onclick=function(){$("bkFile").click()};
+function bkParse(txt){
+  var o=JSON.parse(txt),arr=Array.isArray(o)?o:(o&&o.children);
+  if(!Array.isArray(arr)||!arr.length||arr.length>3000)throw new Error("bad");
+  var seen={},res=[];
+  arr.forEach(function(x){
+    var id=String(x&&x.id||""),name=String(x&&x.name||"").replace(/\s+/g," ").trim(),c=Number(x&&x.count),od=Number(x&&x.order);
+    if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)||!name||!isFinite(c)||c<0||Math.floor(c)!==c||seen[id])throw new Error("bad");
+    seen[id]=1;
+    var ld=(typeof x.lastDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.lastDate))?x.lastDate:null;
+    var mo=(x.mosque==="kabir"||x.mosque==="qadim")?x.mosque:null,gg=Number(x.grp);
+    res.push({id:id,name:name,count:c,order:isFinite(od)?od:res.length+1,num:(Number(x.num)>0&&Math.floor(Number(x.num))===Number(x.num))?Number(x.num):null,lastDate:ld,mosque:mo,grp:(gg>=1&&gg<=3)?gg:null,quran:!!x.quran,cls:("mosque" in x)||("quran" in x)||("grp" in x)});
+  });
+  return res;
+}
+$("bkFile").onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      bkData=bkParse(String(r.result));
+      $("bkMsg").textContent="النسخة المختارة فيها "+bkData.length+" اسم، والبيانات الحالية فيها "+kids.length+" اسم.";
+      bkShow("bkS3");
+    }catch(e){bkData=null;$("bkFile").value="";toast("الملف غير صالح، اختر ملف نسخة احتياطية صحيحاً")}
+  };
+  r.onerror=function(){toast("تعذّرت قراءة الملف")};
+  r.readAsText(f);
+};
+$("bkRestore").onclick=async function(){
+  if(!bkData||!db)return;
+  var b=$("bkRestore");b.disabled=true;b.textContent="جارٍ الاسترجاع...";
+  try{
+    var keep={},ops=[],n=bkData.length,before=kids.map(snap);
+    bkData.forEach(function(x){keep[x.id]=1;ops.push({s:x})});
+    kids.forEach(function(k){if(!keep[k.id])ops.push({d:k.id})});
+    for(var i=0;i<ops.length;i+=400){
+      var batch=db.batch();
+      ops.slice(i,i+400).forEach(function(o){
+        if(o.s)batch.set(db.doc("children/"+o.s.id),docOf(withCls(o.s)));
+        else batch.delete(db.doc("children/"+o.d));
+      });
+      await batch.commit();
+    }
+    toast("✓ تم استرجاع "+n+" اسم");bkClose();
+  }catch(e){toast("تعذّر الاسترجاع، تحقق من الاتصال وحاول مرة أخرى")}
+  b.disabled=false;b.textContent="تأكيد الاسترجاع";
+};
+
+/* ---------- boot ---------- */
+(function(){
+  var m=lsGet("fursan_m"),g=lsGet("fursan_g");
+  $("selMosque").value=m;if($("selMosque").value!==m)$("selMosque").value="";
+  if($("selMosque").value==="kabir"){$("selGroup").value=g;if($("selGroup").value!==g)$("selGroup").value=""}
+  $("selGroup").style.display=$("selMosque").value==="kabir"?"block":"none";
+})();
+$("selMosque").onchange=function(){
+  if(this.value!=="kabir")$("selGroup").value="";
+  $("selGroup").style.display=this.value==="kabir"?"block":"none";
+  lsSet("fursan_m",this.value);lsSet("fursan_g",$("selGroup").value);render();
+};
+$("selGroup").onchange=function(){lsSet("fursan_g",this.value);render()};
+$("q").oninput=render;
+document.addEventListener("visibilitychange",function(){if(!document.hidden){render();nextMidnight();cleanDayLog();if(dayOpen)openDay();if(Date.now()-lastSync>600000)syncClock()}});
+function nextMidnight(){
+  clearTimeout(midTimer);
+  var z=nowMs()+TZ_MS,ms=86400000-(((z%86400000)+86400000)%86400000)+3000;
+  midTimer=setTimeout(function(){render();nextMidnight();cleanDayLog();if(dayOpen)openDay()},ms);
+}
+render();nextMidnight();syncClock();
+
+(async function(){
+  downloads={save:async function(o){
+    var u=URL.createObjectURL(o.data),a=document.createElement("a");
+    a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  }};
+  await new Promise(function(res){if($("lock").style.display==="none")res();else unlockResolve=res});
+  try{
+    if(typeof firebase==="undefined"||!FIREBASE_CONFIG.projectId||FIREBASE_CONFIG.projectId==="YOUR_PROJECT_ID"){
+      setStatus("لم يتم ضبط إعدادات Firebase بعد (FIREBASE_CONFIG في أعلى الملف)");return;
+    }
+    db=firebase.firestore();
+  }catch(e){db=null}
+  if(!db){setStatus("تعذّر الاتصال بقاعدة البيانات");return}
+  loadTimer=setTimeout(function(){if(!gotData)setStatus("تعذّر الوصول للبيانات حالياً، يرجى الانتظار...")},10000);
+  db.collection("children").onSnapshot(function(snap){
+    if(snap.metadata.fromCache&&snap.empty)return;
+    clearTimeout(loadTimer);gotData=true;
+    kids=snap.docs.map(function(d){var x=d.data()||{};
+      return{id:d.id,name:String(x.name||""),count:Number(x.count)||0,order:Number(x.order)||0,num:Number(x.num)||0,lastDate:x.lastDate||null,mosque:(x.mosque==="kabir"||x.mosque==="qadim")?x.mosque:null,grp:(Number(x.grp)>=1&&Number(x.grp)<=3)?Number(x.grp):null,quran:!!x.quran}});
+    render();
+  },function(){clearTimeout(loadTimer);setStatus("تعذّر قراءة البيانات")});
+
+  /* ---- تطبيق الجوامع وعلامة الحلقات من الملف: افتح الصفحة بالرابط ?import=1 (لا يغيّر أعداد الحضور ولا يحذف شيئاً) ---- */
+  function planSheet(seed){
+    var byKey={};kids.forEach(function(k){var t=keyTight(k.name);(byKey[t]=byKey[t]||[]).push(k)});
+    var items=[],amb=[];
+    seed.forEach(function(sd){
+      var arr=byKey[keyTight(sd.n)];
+      if(arr&&arr.length>1)amb.push(sd.n);
+      items.push(arr&&arr.length?{k:arr[0],m:sd.m,q:!!sd.q}:{k:null,n:sd.n,c:sd.c,m:sd.m,q:!!sd.q});
+    });
+    var cnt={1:0,2:0,3:0},need=[],inSheet={};
+    items.forEach(function(it){if(it.k)inSheet[it.k.id]=1});
+    kids.forEach(function(k){if(!inSheet[k.id]&&k.mosque==="kabir"&&!k.quran&&cnt[k.grp]!==undefined)cnt[k.grp]++});
+    items.forEach(function(it){
+      it.grp=null;
+      if(it.m==="kabir"&&!it.q){
+        if(it.k&&it.k.mosque==="kabir"&&!it.k.quran&&cnt[it.k.grp]!==undefined){it.grp=it.k.grp;cnt[it.grp]++}
+        else need.push(it);
+      }
+    });
+    need.sort(function(a,b){return(b.k?b.k.count:b.c)-(a.k?a.k.count:a.c)});
+    need.forEach(function(it){var g=[1,2,3].sort(function(a,b){return cnt[a]-cnt[b]||a-b})[0];it.grp=g;cnt[g]++});
+    return{items:items,amb:amb};
+  }
+  async function applySheet(items){
+    var mx=0;kids.forEach(function(k){if(k.order>mx)mx=k.order});
+    var ops=[],nm=maxNum();
+    items.forEach(function(it){
+      if(it.k)ops.push({r:db.doc("children/"+it.k.id),u:true,d:{mosque:it.m,grp:it.grp,quran:it.q}});
+      else{
+        mx++;var id="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+        ops.push({r:db.doc("children/"+id),u:false,d:{name:it.n,count:it.c,order:mx,num:nm>0?++nm:null,lastDate:null,mosque:it.m,grp:it.grp,quran:it.q}});
+      }
+    });
+    for(var i=0;i<ops.length;i+=400){
+      var b=db.batch();
+      ops.slice(i,i+400).forEach(function(o){if(o.u)b.update(o.r,o.d);else b.set(o.r,o.d)});
+      await b.commit();
+    }
+  }
+  function setupImport(){
+    if(!/[?&]import=1/.test(location.search))return;
+    var seedEl=document.getElementById("seed");if(!seedEl)return;
+    var ib=document.createElement("button");ib.className="btn gold full";
+    ib.style.cssText="display:block;width:100%;margin:0 0 10px";
+    ib.textContent="⬆ تطبيق الجوامع وعلامة الحلقات من الملف";
+    var sure=false,pl=null;
+    ib.onclick=async function(){
+      if(!gotData){toast("انتظر تحميل البيانات ثم أعد المحاولة");return}
+      if(!sure){
+        pl=planSheet(JSON.parse(seedEl.textContent));
+        var nw=pl.items.filter(function(i){return!i.k}).length;
+        ib.textContent="سيُحدَّث "+(pl.items.length-nw)+" اسم ويُضاف "+nw+" اسم جديد"+(pl.amb.length?(" (تنبيه: "+pl.amb.length+" اسم مكرر في القاعدة)"):"")+" — اضغط مرة أخرى للتأكيد";
+        sure=true;return;
+      }
+      ib.disabled=true;ib.textContent="جارٍ التطبيق...";
+      try{await applySheet(pl.items);ib.textContent="✓ تم التطبيق، افتح الرابط بدون ?import=1"}
+      catch(e){ib.disabled=false;sure=false;ib.textContent="فشل التطبيق، تحقق من الاتصال وقواعد Firestore"}
+    };
+    var main=document.querySelector("main");main.insertBefore(ib,main.firstChild);
+  }
+  /* ---- ترقيم الأسماء لمرة واحدة: افتح الصفحة بالرابط ?number=1 (يرقّم الأسماء التي بلا رقم حسب ترتيب القائمة الحالي، ولا يغيّر أي شيء آخر) ---- */
+  function setupNumber(){
+    if(!/[?&]number=1/.test(location.search))return;
+    var nb=document.createElement("button");nb.className="btn gold full";
+    nb.style.cssText="display:block;width:100%;margin:0 0 10px";
+    nb.textContent="🔢 ترقيم الأسماء حسب ترتيب القائمة الحالي";
+    var sure=false;
+    nb.onclick=async function(){
+      if(!gotData){toast("انتظر تحميل البيانات ثم أعد المحاولة");return}
+      var todo=dayOrdered().filter(function(k){return!(k.num>0)});
+      if(!todo.length){nb.textContent="✓ كل الأسماء مرقّمة بالفعل";return}
+      if(!sure){nb.textContent="سيُرقَّم "+todo.length+" اسم (من "+(maxNum()+1)+") — اضغط مرة أخرى للتأكيد";sure=true;return}
+      nb.disabled=true;nb.textContent="جارٍ الترقيم...";
+      try{
+        var n=maxNum();
+        var ups=todo.map(function(k){n++;return{id:k.id,num:n}});
+        for(var i=0;i<ups.length;i+=400){
+          var b=db.batch();
+          ups.slice(i,i+400).forEach(function(u){b.update(db.doc("children/"+u.id),{num:u.num})});
+          await b.commit();
+        }
+        var note="";
+        try{await db.doc("meta/counter").set({next:n+1})}catch(e){note=" (العدّاد المركزي غير مفعّل: أضف قاعدة meta في Firestore)"}
+        nb.textContent="✓ تم ترقيم "+ups.length+" اسم، افتح الرابط بدون ?number=1"+note;
+      }catch(e){nb.disabled=false;sure=false;nb.textContent="فشل الترقيم، تحقق من الاتصال وقواعد Firestore"}
+    };
+    var main=document.querySelector("main");main.insertBefore(nb,main.firstChild);
+  }
+  function setupAll(){setupImport();setupNumber()}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupAll);else setupAll();
+})();
+})();
+</script>
+</body>
+</html>
